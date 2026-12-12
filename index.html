@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#ffffff">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>פנסיה מוקדמת</title>
+<style>
+  :root{
+    --bg:#f5f7fa; --card:#fff; --ink:#1f2937; --muted:#6b7280; --line:#e5e7eb;
+    --navy:#44546a; --blue:#2f75b5; --blue-soft:#e8f1fb; --green:#1e7b4f; --green-soft:#e7f5ee;
+    --amber:#9a6700; --amber-soft:#fff6dd; --red:#b42318; --input:#fdf1e8;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:Calibri,"Segoe UI",system-ui,-apple-system,"Rubik","Arial Hebrew",Arial,sans-serif;
+    -webkit-text-size-adjust:100%}
+  body{padding:0 0 calc(24px + env(safe-area-inset-bottom))}
+  .wrap{max-width:520px;margin:0 auto;padding:0 14px}
+  header{padding:calc(18px + env(safe-area-inset-top)) 0 10px}
+  h1{margin:0;font-size:24px;color:var(--navy)}
+  .sub{margin:2px 0 0;color:var(--muted);font-size:15px}
+
+  .bar{position:sticky;top:0;z-index:5;background:rgba(245,247,250,.94);backdrop-filter:blur(6px);
+    padding:8px 0 10px;border-bottom:1px solid var(--line);margin:0 -14px 14px;padding-inline:14px}
+  .hero{display:flex;gap:10px}
+  .hero .box{flex:1;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;text-align:center}
+  .hero .lbl{font-size:13px;color:var(--muted)}
+  .hero .val{font-size:30px;font-weight:700;color:var(--blue);line-height:1.15}
+  .hero .box.alt .val{color:var(--navy);font-size:26px}
+  .concl{margin:8px 2px 0;font-size:14.5px;font-weight:600;color:var(--red);text-align:center;min-height:1.2em}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:6px 14px 10px;margin-bottom:14px}
+  .card h2{font-size:16px;color:var(--navy);margin:10px 0 6px;display:flex;align-items:center;gap:8px}
+  .card h2 .tag{font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px}
+  .tag.g{background:var(--green-soft);color:var(--green)}
+  .tag.a{background:var(--amber-soft);color:var(--amber)}
+  .tag.b{background:var(--blue-soft);color:var(--blue)}
+
+  .field{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+  .card h2 + .field{border-top:0}
+  .field label{font-size:15.5px;flex:1}
+  .field .in{display:flex;align-items:center;gap:6px}
+  .field input{width:104px;font:inherit;font-size:17px;text-align:center;padding:9px 8px;border-radius:10px;
+    border:1px solid #f1d4bf;background:var(--input);color:var(--ink);direction:ltr}
+  .field input:focus{outline:2px solid var(--blue);outline-offset:1px;background:#fff}
+  .unit{width:18px;color:var(--muted);font-size:14px;text-align:center}
+  .hint{display:none;font-size:13.5px;color:var(--muted);margin:-2px 0 8px;line-height:1.45}
+  .hint.show{display:block}
+  .q{border:0;background:var(--blue-soft);color:var(--blue);width:22px;height:22px;border-radius:50%;
+    font-size:13px;font-weight:700;padding:0;margin-inline-start:6px;vertical-align:middle;cursor:pointer}
+
+  .row{display:flex;justify-content:space-between;align-items:baseline;padding:7px 0;border-top:1px solid var(--line);font-size:15.5px}
+  .card h2 + .row{border-top:0}
+  .row .v{font-weight:600;direction:ltr;unicode-bidi:isolate;white-space:nowrap}
+  .row.dim{color:var(--muted)}
+  .row.key .v{font-size:18px}
+  .row.key.g .v{color:var(--green)}
+  .row.key.a .v{color:var(--amber)}
+  .row.key.b .v{color:var(--blue)}
+
+  .actions{display:flex;gap:10px;margin:4px 0 16px}
+  button.btn{flex:1;font:inherit;font-size:15px;padding:11px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--navy);cursor:pointer}
+  .foot{font-size:12.5px;color:var(--muted);text-align:center;line-height:1.5;padding:0 8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>פנסיה מוקדמת</h1>
+    <p class="sub">האם שווה לקבל קצבה לפני גיל 67? אומדן גס</p>
+  </header>
+
+  <div class="bar">
+    <div class="hero">
+      <div class="box"><div class="lbl">גיל האיזון</div><div class="val" id="h-age">–</div></div>
+      <div class="box alt"><div class="lbl">עם חיסכון בריבית</div><div class="val" id="h-age2">–</div></div>
+    </div>
+    <p class="concl" id="concl"></p>
+  </div>
+
+  <section class="card">
+    <h2>נתוני הקופה</h2>
+    <div class="field"><label for="B">חיסכון צבור היום <button class="q" data-h="hB" aria-label="הסבר">?</button></label>
+      <span class="in"><input id="B" inputmode="numeric" autocomplete="off"><span class="unit">₪</span></span></div>
+    <div class="hint" id="hB">היתרה לקצבה בקופה, מהדוח השנתי או מהמסלקה.</div>
+    <div class="field"><label for="c60">מקדם המרה בגיל המוקדם</label>
+      <span class="in"><input id="c60" inputmode="decimal" autocomplete="off"><span class="unit"></span></span></div>
+    <div class="field"><label for="c67">מקדם המרה בגיל הרגיל <button class="q" data-h="hC" aria-label="הסבר">?</button></label>
+      <span class="in"><input id="c67" inputmode="decimal" autocomplete="off"><span class="unit"></span></span></div>
+    <div class="hint" id="hC">את שני המקדמים לוקחים מהקרן, באותו מסלול שארים – אחרת ההשוואה לא הוגנת.</div>
+  </section>
+
+  <section class="card">
+    <h2>הנחות</h2>
+    <div class="field"><label for="a60">גיל קבלה מוקדם</label>
+      <span class="in"><input id="a60" inputmode="decimal" autocomplete="off"><span class="unit"></span></span></div>
+    <div class="field"><label for="a67">גיל קבלה רגיל</label>
+      <span class="in"><input id="a67" inputmode="decimal" autocomplete="off"><span class="unit"></span></span></div>
+    <div class="field"><label for="t1">מס עד הגיל הרגיל (בלי פטור) <button class="q" data-h="hT1" aria-label="הסבר">?</button></label>
+      <span class="in"><input id="t1" inputmode="decimal" autocomplete="off"><span class="unit">%</span></span></div>
+    <div class="hint" id="hT1">לפני גיל הזכאות אין פטור לפי סעיף 9א – מס שולי מלא. אפשר להוסיף כ-4% ביטוח לאומי ובריאות. לקוח שממשיך לעבוד – שיעור גבוה; לקוח שפרש בלי הכנסה אחרת – נמוך יותר.</div>
+    <div class="field"><label for="t2">מס על תוספת הקצבה מהגיל הרגיל <button class="q" data-h="hT2" aria-label="הסבר">?</button></label>
+      <span class="in"><input id="t2" inputmode="decimal" autocomplete="off"><span class="unit">%</span></span></div>
+    <div class="hint" id="hT2">הפטור זהה בשתי החלופות ולכן מתקזז; מה שהלקוח מפסיד הוא תוספת שהייתה ממוסה במס השולי. בלי הכנסה אחרת – בדרך כלל 10%–20%. אם הקצבה המוקדמת נמוכה מהפטור החודשי (כ-6,300 ₪ מ-2028) – להזין שיעור נמוך יותר.</div>
+    <div class="field"><label for="g">תשואה שנתית (קופה וחיסכון) <button class="q" data-h="hG" aria-label="הסבר">?</button></label>
+      <span class="in"><input id="g" inputmode="decimal" autocomplete="off"><span class="unit">%</span></span></div>
+    <div class="hint" id="hG">אותה תשואה לשני הצדדים: הכסף שנשאר בקופה עד הגיל הרגיל, והקצבה המוקדמת שנחסכת בתרחיש הריבית.</div>
+    <div class="field"><label for="ti">מס על הריבית</label>
+      <span class="in"><input id="ti" inputmode="decimal" autocomplete="off"><span class="unit">%</span></span></div>
+  </section>
+
+  <section class="card">
+    <h2>עד הגיל הרגיל – מה מרוויחים <span class="tag g">המקדמה</span></h2>
+    <div class="row"><span>קצבה חודשית בקבלה מוקדמת</span><span class="v" id="r-p60"></span></div>
+    <div class="row"><span id="l-tot">סך הקצבה עד הגיל הרגיל</span><span class="v" id="r-tot"></span></div>
+    <div class="row dim"><span id="l-tax">בניכוי מס</span><span class="v" id="r-tax"></span></div>
+    <div class="row key g"><span>סה"כ נטו</span><span class="v" id="r-net"></span></div>
+  </section>
+
+  <section class="card">
+    <h2>מהגיל הרגיל – מה מפסידים <span class="tag a">המחיר</span></h2>
+    <div class="row dim"><span>תוספת תשואה בקופה עד הגיל הרגיל</span><span class="v" id="r-grow"></span></div>
+    <div class="row"><span>קצבה חודשית בקבלה רגילה</span><span class="v" id="r-p67"></span></div>
+    <div class="row key a"><span>הפסד חודשי נטו (לכל החיים)</span><span class="v" id="r-d"></span></div>
+  </section>
+
+  <section class="card">
+    <h2>נקודת האיזון <span class="tag b">בלי ריבית</span></h2>
+    <div class="row"><span>חודשים מהגיל הרגיל</span><span class="v" id="r-m"></span></div>
+    <div class="row"><span>שהם שנים</span><span class="v" id="r-y"></span></div>
+    <div class="row key b"><span>גיל האיזון</span><span class="v" id="r-age"></span></div>
+  </section>
+
+  <section class="card">
+    <h2>תרחיש: הקצבה המוקדמת נחסכת בריבית</h2>
+    <div class="row dim"><span>ריבית חודשית נטו</span><span class="v" id="r-r"></span></div>
+    <div class="row"><span>חיסכון בגיל הרגיל</span><span class="v" id="r-pot"></span></div>
+    <div class="row dim"><span>מזה ריבית</span><span class="v" id="r-int"></span></div>
+    <div class="row"><span>חודשים עד שהחיסכון נגמר</span><span class="v" id="r-m2"></span></div>
+    <div class="row key b"><span>גיל האיזון עם ריבית</span><span class="v" id="r-age2"></span></div>
+    <div class="row"><span>תשואה שנתית שבה המוקדמת משתלמת תמיד</span><span class="v" id="r-req"></span></div>
+  </section>
+
+  <div class="actions">
+    <button class="btn" id="clear" type="button">לקוח חדש (ניקוי)</button>
+    <button class="btn" id="sample" type="button">ערכי דוגמה</button>
+  </div>
+  <p class="foot">אומדן גס בשקלים של היום, בלי הצמדה ובלי היוון. שום נתון לא נשמר ולא יוצא מהמכשיר – סגירת הדף מוחקת הכול.</p>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var DEF = {a60:'60', a67:'67', t1:'35', t2:'20', g:'4', ti:'15'};
+  var SAMPLE = {B:'1,600,000', c60:'200', c67:'155'};
+  var ids = ['B','c60','c67','a60','a67','t1','t2','g','ti'];
+  var el = function(id){ return document.getElementById(id); };
+
+  function num(id){
+    var s = String(el(id).value).replace(/[^\d.\-]/g,'');
+    if (s === '' || s === '-' || s === '.') return NaN;
+    return parseFloat(s);
+  }
+  var fmt0 = new Intl.NumberFormat('he-IL',{maximumFractionDigits:0});
+  function money(x){ return isFinite(x) ? (x < 0 ? '(' + fmt0.format(-x) + ')' : fmt0.format(x)) + ' ₪' : '–'; }
+  function n1(x){ return isFinite(x) ? x.toFixed(1) : '–'; }
+  function pct(x, d){ return isFinite(x) ? (x*100).toFixed(d) + '%' : '–'; }
+  function set(id, text){ el(id).textContent = text; }
+  function ageTxt(x){ return isFinite(x) ? x.toFixed(1) : x; }
+
+  function calc(){
+    var B = num('B'), c60 = num('c60'), c67 = num('c67'), a60 = num('a60'), a67 = num('a67');
+    var t1 = num('t1')/100, t2 = num('t2')/100, g = num('g')/100, ti = num('ti')/100;
+    if (!isFinite(t1)) t1 = 0; if (!isFinite(t2)) t2 = 0; if (!isFinite(g)) g = 0; if (!isFinite(ti)) ti = 0;
+    var yrs = a67 - a60, n = yrs * 12;
+    set('l-tot', 'סך הקצבה עד גיל ' + (isFinite(a67) ? a67 : 'הרגיל'));
+    set('l-tax', 'בניכוי מס ' + (t1*100).toFixed(0) + '%');
+
+    var ok = isFinite(B) && B > 0 && c60 > 0 && c67 > 0 && isFinite(a60) && isFinite(a67) && yrs > 0;
+    var p60 = ok ? B / c60 : NaN;
+    var tot = p60 * 12 * yrs, tax = tot * t1, net = tot - tax;
+    var grow = ok ? B * (Math.pow(1+g, yrs) - 1) : NaN;
+    var p67 = ok ? (B + grow) / c67 : NaN;
+    var d = (p67 - p60) * (1 - t2);
+
+    set('r-p60', money(p60)); set('r-tot', money(tot)); set('r-tax', money(-tax)); set('r-net', money(net));
+    set('r-grow', money(grow)); set('r-p67', money(p67)); set('r-d', money(d));
+
+    var age = NaN, m = NaN, y = NaN, always = ok && d <= 0;
+    if (ok && d > 0){ m = net / d; y = m / 12; age = a67 + y; }
+    set('r-m', always ? 'אין' : (isFinite(m) ? fmt0.format(m) : '–'));
+    set('r-y', always ? 'אין' : n1(y));
+    set('r-age', always ? 'מוקדם תמיד' : n1(age));
+
+    // interest scenario (like the sheet: FV, NPER)
+    var r = (Math.pow(1+g, 1/12) - 1) * (1 - ti);
+    var dep = p60 * (1 - t1);
+    var pot = ok ? (r === 0 ? dep * n : dep * (Math.pow(1+r, n) - 1) / r) : NaN;
+    var m2 = NaN, age2 = NaN, never = false;
+    if (ok && d > 0){
+      if (d <= pot * r) never = true;
+      else { m2 = r === 0 ? pot / d : Math.log(d / (d - r * pot)) / Math.log(1 + r); age2 = a67 + m2/12; }
+    }
+    var req = (ok && d > 0 && pot > 0 && ti < 1) ? Math.pow(1 + d / pot / (1 - ti), 12) - 1 : NaN;
+
+    set('r-r', ok ? pct(r, 3) : '–'); set('r-pot', money(pot)); set('r-int', money(pot - net));
+    set('r-m2', always || never ? 'אף פעם' : (isFinite(m2) ? fmt0.format(m2) : '–'));
+    set('r-age2', always || never ? 'מוקדם תמיד' : n1(age2));
+    set('r-req', always ? 'לא נדרשת' : pct(req, 1));
+
+    set('h-age', always ? 'תמיד' : n1(age));
+    set('h-age2', always || never ? 'תמיד' : n1(age2));
+    var c = '';
+    if (!ok) c = 'הזן חיסכון ומקדמי המרה';
+    else if (always) c = 'קבלה מוקדמת משתלמת בכל מקרה';
+    else c = 'קבלה מוקדמת משתלמת רק אם החיים מסתיימים לפני גיל ' + n1(age) +
+             (never ? ' (עם חיסכון בריבית – תמיד)' : ' (עם חיסכון בריבית – לפני ' + n1(age2) + ')');
+    set('concl', c);
+  }
+
+  function groupAmount(){
+    var inp = el('B'), raw = inp.value.replace(/[^\d]/g,'');
+    inp.value = raw ? fmt0.format(parseInt(raw,10)) : '';
+  }
+
+  function fill(obj){ Object.keys(obj).forEach(function(k){ el(k).value = obj[k]; }); }
+
+  ids.forEach(function(id){
+    el(id).addEventListener('input', function(){ if (id === 'B') groupAmount(); calc(); });
+    el(id).addEventListener('focus', function(){ this.select(); });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('.q'), function(b){
+    b.addEventListener('click', function(e){ e.preventDefault(); el(b.getAttribute('data-h')).classList.toggle('show'); });
+  });
+  el('clear').addEventListener('click', function(){ fill({B:'', c60:'', c67:''}); fill(DEF); calc(); el('B').focus(); });
+  el('sample').addEventListener('click', function(){ fill(SAMPLE); fill(DEF); calc(); });
+
+  fill(DEF); fill(SAMPLE); calc();
+
+  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+    navigator.serviceWorker.register('sw.js').catch(function(){});
+  }
+})();
+</script>
+</body>
+</html>
